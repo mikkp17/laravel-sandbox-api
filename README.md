@@ -2,7 +2,7 @@
 
 This repository defines a deliberately small mock analytics API for an LLM tool-calling student project.
 
-No application code is implemented yet. This phase locks the contract so implementation stays small and stable.
+Laravel project scaffolding is initialized. This phase locks the contract so implementation stays small and stable.
 
 ## What This Project Is
 - A local-first Laravel API with deterministic seeded demo data.
