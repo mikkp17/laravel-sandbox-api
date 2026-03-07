@@ -71,6 +71,10 @@ This checklist translates the agreed mock analytics API scope into small, sequen
 ## Task 6: Seed Daily Metrics
 - Goal:
   - Seed required deterministic `DailyMetric` rows.
+  - Seeder should be idempotent.
+  - Seeder should be re-runnable.
+  - Seeder should generate N rows based on config and .env variables. Default is 30
+  - Seeder should generate the rows back in time, starting from date defined in config and .env. If no starting time is set, set to now()
 - Files likely affected:
   - `database/seeders/DailyMetricSeeder.php`
   - `database/seeders/DatabaseSeeder.php`
@@ -81,6 +85,10 @@ This checklist translates the agreed mock analytics API scope into small, sequen
 ## Task 7: Seed Hourly Metrics
 - Goal:
   - Seed required deterministic hourly footfall values.
+  - Seeder should be idempotent.
+  - Seeder should be re-runnable.
+  - Seeder should generate N days based on config and .env variables. Default is 7
+  - Seeder should generate the rows back in time, starting from date defined in config and .env. If no starting time is set, set to now()
 - Files likely affected:
   - `database/seeders/HourlyMetricSeeder.php`
   - `database/seeders/DatabaseSeeder.php`
