@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreKpiRequest;
 use App\Models\DailyMetric;
 use App\Models\Store;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class StoreKpiController extends Controller
 {
@@ -42,7 +41,7 @@ class StoreKpiController extends Controller
             ], 403);
         }
 
-        $validated = $this->validateQueryParameters($request);
+        $validated = StoreKpiRequest::validateQuery($request);
 
         $dailyMetric = DailyMetric::query()
             ->where('store_id', $resolvedStore->id)
@@ -81,51 +80,5 @@ class StoreKpiController extends Controller
                 ],
             ],
         ]);
-    }
-
-    /**
-     * @return array{date: string}
-     */
-    private function validateQueryParameters(Request $request): array
-    {
-        $validator = Validator::make(
-            $request->query(),
-            [
-                'date' => [
-                    'required',
-                    'string',
-                    'date_format:Y-m-d',
-                    static function (string $attribute, mixed $value, \Closure $fail): void {
-                        if (! is_string($value) || ! preg_match('/^(\\d{4})-(\\d{2})-(\\d{2})$/', $value, $parts)) {
-                            return;
-                        }
-
-                        if (! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
-                            $fail('The '.$attribute.' must match format YYYY-MM-DD.');
-                        }
-                    },
-                ],
-            ],
-            [
-                'date.date_format' => 'The date must match format YYYY-MM-DD.',
-            ],
-        );
-
-        $validator->after(function ($validator) use ($request): void {
-            $unexpectedKeys = array_values(array_diff(array_keys($request->query()), ['date']));
-
-            foreach ($unexpectedKeys as $unexpectedKey) {
-                $validator->errors()->add($unexpectedKey, 'The '.$unexpectedKey.' parameter is not allowed.');
-            }
-        });
-
-        if ($validator->fails()) {
-            throw new ValidationException($validator);
-        }
-
-        /** @var array{date: string} $validated */
-        $validated = $validator->validated();
-
-        return $validated;
     }
 }
