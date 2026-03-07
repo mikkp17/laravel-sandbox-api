@@ -1,45 +1,99 @@
-# Mock Laravel Analytics API (Docs-First)
+# Mock Laravel Analytics API
 
-This repository defines a deliberately small mock analytics API for an LLM tool-calling student project.
+This project is a small Laravel API for student exercises around store performance data.
+It includes deterministic seed data so responses stay stable after reseeding.
 
-Laravel project scaffolding is initialized. This phase locks the contract so implementation stays small and stable.
+## What You Can Do
+- Authenticate and get a bearer token.
+- View the current user profile.
+- List stores assigned to that user.
+- Fetch daily KPIs for one store and one date.
+- Fetch hourly footfall timeseries for one store and one date.
 
-## What This Project Is
-- A local-first Laravel API with deterministic seeded demo data.
-- A narrow HTTP contract for chatbot/agent questions about single-store performance.
-- A teaching/test target where responses are predictable across fresh seed runs.
+## Available Endpoints
+- `POST /api/login`
+- `GET /api/me`
+- `GET /api/stores`
+- `GET /api/stores/{store}/kpis?date=YYYY-MM-DD`
+- `GET /api/stores/{store}/timeseries?metric=footfall&date=YYYY-MM-DD`
 
-## What This Project Is Not
-- Not a production analytics platform clone.
-- Not a general BI API with arbitrary metrics, filters, dimensions, or exports.
-- Not a complex identity/authorization system.
+## Project Boundaries
+- Only the endpoints above are included.
+- Only these entities are used: `User`, `Store`, `DailyMetric`, `HourlyMetric`.
 
-## Local Development Goal
-- One small Laravel app that runs locally with minimal setup.
-- Deterministic seeds so tool-calling tests are repeatable.
-- Stable JSON response shapes that do not drift between sessions.
+## Reference Docs
+- Scope and boundaries: `docs/scope.md`
+- API contract and errors: `docs/api-spec.md`
+- Deterministic demo data: `docs/seed-data.md`
+- Implementation tasks: `docs/tasks.md`
 
-## Final Scoped Endpoints (v1)
-- `POST /api/login` (issue token)
-- `GET /api/me` (current user)
-- `GET /api/stores` (assigned stores only)
-- `GET /api/stores/{store}/kpis?date=YYYY-MM-DD` (single-day KPIs)
-- `GET /api/stores/{store}/timeseries?metric=footfall&date=YYYY-MM-DD` (hourly footfall for one day)
+## Local Setup
+1. Install dependencies:
+   ```bash
+   composer install
+   ```
+2. Configure environment:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+3. Prepare database and seed demo data:
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+4. Start the app:
+   ```bash
+   php artisan serve
+   ```
 
-## High-Level Data Model (v1)
-- `User`
-- `Store`
-- `DailyMetric`
-- `HourlyMetric`
+Base URL: `http://localhost:8000`
 
-## Out Of Scope (v1)
-- Any endpoint not listed above.
-- Any entity not listed above.
-- Server-side compare endpoint (can be added later; not MVP scope).
-- Real-time ingestion, forecasting, exports, dashboard UI, advanced RBAC.
+Demo login:
+- Email: `student@example.com`
+- Password: `password123`
 
-## Contract Source of Truth
-- Product and boundaries: `docs/scope.md`
-- Endpoint contract and error behavior: `docs/api-spec.md`
-- Deterministic fixtures and scenarios: `docs/seed-data.md`
-- Coding sequence: `docs/implementation-plan.md`
+## cURL Quick Start
+
+### 1) Login
+```bash
+curl -sS -X POST "http://localhost:8000/api/login" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"student@example.com","password":"password123"}'
+```
+
+### 2) Save token for authenticated requests
+```bash
+TOKEN=$(curl -sS -X POST "http://localhost:8000/api/login" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"student@example.com","password":"password123"}' | php -r '$json=json_decode(stream_get_contents(STDIN), true); echo $json["data"]["token"] ?? "";')
+```
+
+### 3) Current user
+```bash
+curl -sS "http://localhost:8000/api/me" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${TOKEN}"
+```
+
+### 4) Assigned stores
+```bash
+curl -sS "http://localhost:8000/api/stores" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${TOKEN}"
+```
+
+### 5) Daily KPIs
+```bash
+curl -sS "http://localhost:8000/api/stores/101/kpis?date=2026-01-15" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${TOKEN}"
+```
+
+### 6) Hourly footfall timeseries
+```bash
+curl -sS "http://localhost:8000/api/stores/103/timeseries?metric=footfall&date=2026-01-15" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${TOKEN}"
+```
