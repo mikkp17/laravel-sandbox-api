@@ -54,6 +54,17 @@ class MeEndpointTest extends TestCase
             ]);
     }
 
+    public function test_me_returns_json_error_without_accept_header(): void
+    {
+        $response = $this->get('/api/me');
+
+        $response
+            ->assertStatus(401)
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonPath('error.code', 'UNAUTHORIZED')
+            ->assertJsonPath('error.message', 'Authentication token is missing or invalid.');
+    }
+
     public function test_me_returns_unauthorized_when_token_is_invalid(): void
     {
         $this->withHeaders([
